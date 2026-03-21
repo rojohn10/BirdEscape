@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 960a7a137f185704cb6d1ae944032e31, type: 3}
+  m_Name: DifficultyConfig
+  m_EditorClassIdentifier: NewAssembly::DifficultyConfig
+  tiers:
+  - name: Easy
+    scoreThreshold: 0
+    gapSize: 11
+    pillarSpeed: 2.5
+    spawnInterval: 3
+  - name: Medium
+    scoreThreshold: 6
+    gapSize: 10
+    pillarSpeed: 3
+    spawnInterval: 2.5
+  - name: Hard
+    scoreThreshold: 16
+    gapSize: 9.5
+    pillarSpeed: 3.5
+    spawnInterval: 2
+  - name: Expert
+    scoreThreshold: 31
+    gapSize: 9
+    pillarSpeed: 4
+    spawnInterval: 1

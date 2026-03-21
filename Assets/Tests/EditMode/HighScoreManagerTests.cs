@@ -145,6 +145,11 @@ public class HighScoreManagerTests
     {
         Assert.IsNotNull(HighScoreManager.Instance);
 
+        // Manually invoke OnDestroy then DestroyImmediate (EditMode doesn't auto-call OnDestroy)
+        var onDestroyMethod = typeof(HighScoreManager)
+            .GetMethod("OnDestroy", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+        Assert.IsNotNull(onDestroyMethod, "OnDestroy method not found on HighScoreManager");
+        onDestroyMethod.Invoke(highScoreManager, null);
         Object.DestroyImmediate(managerObject);
 
         Assert.IsNull(HighScoreManager.Instance);

@@ -27,8 +27,12 @@ public class LogicScript : MonoBehaviour
     /// </summary>
     public void AddScore(int scoreToAdd)
     {
+        if (isGameOver)
+            return;
+
         playerScore = playerScore + scoreToAdd;
         UpdateScoreUI();
+        DifficultyManager.Instance?.EvaluateScore(playerScore);
     }
 
     /// <summary>
@@ -50,6 +54,7 @@ public class LogicScript : MonoBehaviour
             return;
 
         isGameOver = true;
+        DifficultyManager.Instance?.ResetDifficulty();
 
         if (gameOverSound != null)
         {

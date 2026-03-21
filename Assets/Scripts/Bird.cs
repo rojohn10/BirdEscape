@@ -1,6 +1,3 @@
-using System.Collections;
-using System.Collections.Generic;
-using Unity.VisualScripting;
 using UnityEngine;
 
 /// <summary>
@@ -15,9 +12,14 @@ public class Bird : MonoBehaviour
     [SerializeField] private float deceleration = 10f;
     [SerializeField] private float rotationSpeed = 300f;
 
+    private const float UpRotationAngle = 20f;
+    private const float DownRotationAngle = -20f;
+    private const float NoseDownSpeedThreshold = -1f;
+
     private float currentSpeed = 0f;
     private bool goingUp = false;
     private bool birdIsAlive = true;
+    private bool hasStarted = false;
 
     /// <summary>
     /// Indicates if the bird is alive.
@@ -39,23 +41,18 @@ public class Bird : MonoBehaviour
     /// </summary>
     private void HandleInput()
     {
-        // Touch input (for mobile)
-        if (Input.touchCount > 0 && Input.touches[0].phase == TouchPhase.Began)
+        if (Input.GetMouseButtonDown(0) || Input.GetKeyDown(KeyCode.Space))
         {
-            goingUp = true;
-            logicScript?.HideHomeScreen();
-            logicScript?.ResumeGame();
+            if (!hasStarted)
+            {
+                hasStarted = true;
+                logicScript?.HideHomeScreen();
+                logicScript?.ResumeGame();
+                GameController.Instance?.StartGame();
+            }
+
             GoUp();
         }
-        // Optional: Add keyboard input for testing in editor
-#if UNITY_EDITOR
-        if (Input.GetKeyDown(KeyCode.Space))
-        {
-            logicScript?.HideHomeScreen();
-            logicScript?.ResumeGame();
-            GoUp();
-        }
-#endif
     }
 
     /// <summary>
@@ -68,14 +65,14 @@ public class Bird : MonoBehaviour
             if (currentSpeed < 0)
                 goingUp = false;
 
-            Quaternion targetRotation = Quaternion.Euler(0, 0, 20);
+            Quaternion targetRotation = Quaternion.Euler(0, 0, UpRotationAngle);
             transform.rotation = Quaternion.Lerp(transform.rotation, targetRotation, rotationSpeed * Time.deltaTime);
         }
         else
         {
-            if (currentSpeed < -1)
+            if (currentSpeed < NoseDownSpeedThreshold)
             {
-                Quaternion targetRotation = Quaternion.Euler(0, 0, -20);
+                Quaternion targetRotation = Quaternion.Euler(0, 0, DownRotationAngle);
                 transform.rotation = Quaternion.Lerp(transform.rotation, targetRotation, rotationSpeed * Time.deltaTime);
             }
         }
