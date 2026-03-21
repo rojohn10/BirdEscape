@@ -23,8 +23,8 @@ public class PillarTests
         typeof(Pillar).GetField("bottomPillar", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
             .SetValue(pillar, bottomPillarObject);
 
-        // Set speed for predictable movement
-        typeof(Pillar).GetField("speed", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
+        // Set activeSpeed for predictable movement
+        typeof(Pillar).GetField("activeSpeed", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
             .SetValue(pillar, 3f);
     }
 
@@ -33,7 +33,6 @@ public class PillarTests
     {
         Object.DestroyImmediate(topPillarObject);
         Object.DestroyImmediate(bottomPillarObject);
-        // Destroy pillarObject if it still exists
         if (pillarObject != null)
             Object.DestroyImmediate(pillarObject);
     }
@@ -41,9 +40,12 @@ public class PillarTests
     [Test]
     public void SetPillars_SetsTopAndBottomLocalPositions()
     {
-        pillar.SetPillars();
+        // Invoke private SetPillars via reflection
+        var setPillarsMethod = typeof(Pillar)
+            .GetMethod("SetPillars", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+        Assert.IsNotNull(setPillarsMethod, "SetPillars method not found on Pillar");
+        setPillarsMethod.Invoke(pillar, null);
 
-        // The bottom pillar's y should be between minY and maxY
         float minY = (float)typeof(Pillar).GetField("minY", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
             .GetValue(pillar);
         float maxY = (float)typeof(Pillar).GetField("maxY", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
@@ -53,11 +55,10 @@ public class PillarTests
         Assert.GreaterOrEqual(botY, minY);
         Assert.LessOrEqual(botY, maxY);
 
-        // The top pillar's y should be bottom + Gap
-        float gap = (float)typeof(Pillar).GetField("Gap", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)
-            .GetValue(null);
+        float activeGap = (float)typeof(Pillar).GetField("activeGap", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
+            .GetValue(pillar);
         float topY = topPillarObject.transform.localPosition.y;
-        Assert.AreEqual(botY + gap, topY, 0.01f);
+        Assert.AreEqual(botY + activeGap, topY, 0.01f);
     }
 
     [Test]
@@ -66,7 +67,10 @@ public class PillarTests
         Time.timeScale = 1f;
         pillarObject.transform.position = new Vector3(1f, 0f, 0f);
 
-        pillar.Update();
+        var updateMethod = typeof(Pillar)
+            .GetMethod("Update", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+        Assert.IsNotNull(updateMethod, "Update method not found on Pillar");
+        updateMethod.Invoke(pillar, null);
 
         Assert.Less(pillarObject.transform.position.x, 1f);
     }
@@ -77,24 +81,11 @@ public class PillarTests
         Time.timeScale = 0f;
         pillarObject.transform.position = new Vector3(1f, 0f, 0f);
 
-        pillar.Update();
+        var updateMethod = typeof(Pillar)
+            .GetMethod("Update", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+        Assert.IsNotNull(updateMethod, "Update method not found on Pillar");
+        updateMethod.Invoke(pillar, null);
 
         Assert.AreEqual(1f, pillarObject.transform.position.x);
     }
-
-
-    //--*** Uncomment after fixing the Update method in Pillar ***--
-    //[Test]
-    //public void Update_DestroysPillar_WhenOffScreen()
-    //{
-    //    Time.timeScale = 1f;
-    //    pillarObject.transform.position = new Vector3(-4f, 0f, 0f);
-
-    //    pillar.Update();
-
-    //    // Simulate end of frame destruction
-    //    Object.DestroyImmediate(pillarObject);
-
-    //    Assert.IsNull(Object.FindObjectOfType<Pillar>());
-    //}
 }

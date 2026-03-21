@@ -3,6 +3,9 @@ using UnityEngine;
 
 public class GameControllerTests
 {
+    private static readonly System.Reflection.BindingFlags NonPublicInstance =
+        System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+
     private GameObject controllerObject;
     private GameController gameController;
     private GameObject pillarObject;
@@ -11,21 +14,29 @@ public class GameControllerTests
     [SetUp]
     public void SetUp()
     {
-        // Create GameController
+        if (GameController.Instance != null)
+            Object.DestroyImmediate(GameController.Instance.gameObject);
+
         controllerObject = new GameObject();
         gameController = controllerObject.AddComponent<GameController>();
 
-        // Create Pillar prefab
         pillarObject = new GameObject();
         pillarPrefab = pillarObject.AddComponent<Pillar>();
 
-        // Assign pillar prefab via reflection (private field)
-        typeof(GameController).GetField("pillarPrefab", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
-            .SetValue(gameController, pillarPrefab);
+        // Assign pillar prefab via reflection
+        var prefabField = typeof(GameController).GetField("pillarPrefab", NonPublicInstance);
+        Assert.IsNotNull(prefabField, "pillarPrefab field not found on GameController");
+        prefabField.SetValue(gameController, pillarPrefab);
 
-        // Set frequency for fast test
-        typeof(GameController).GetField("frequency", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
-            .SetValue(gameController, 1);
+        // Assign default spawn interval via reflection
+        var intervalField = typeof(GameController).GetField("defaultSpawnInterval", NonPublicInstance);
+        Assert.IsNotNull(intervalField, "defaultSpawnInterval field not found on GameController");
+        intervalField.SetValue(gameController, 1.5f);
+
+        // Invoke Awake manually
+        var awakeMethod = typeof(GameController).GetMethod("Awake", NonPublicInstance);
+        Assert.IsNotNull(awakeMethod, "Awake method not found on GameController");
+        awakeMethod.Invoke(gameController, null);
     }
 
     [TearDown]
@@ -42,9 +53,6 @@ public class GameControllerTests
     [Test]
     public void SingletonInstance_IsSetOnAwake()
     {
-        // Use reflection to invoke the private Awake method  
-        typeof(GameController).GetMethod("Awake", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
-            .Invoke(gameController, null);
         Assert.AreEqual(gameController, GameController.Instance);
     }
 
@@ -56,23 +64,4 @@ public class GameControllerTests
         int newCount = Object.FindObjectsByType<Pillar>(FindObjectsSortMode.None).Length;
         Assert.AreEqual(initialCount + 1, newCount);
     }
-
-    //--*** will be enabled after fixing the Update method in GameController ***--
-    //[Test]
-    //public void Update_SpawnsPillarAfterFrequencyFrames()
-    //{
-    //    // Use reflection to invoke the private Awake method  
-    //    typeof(GameController).GetMethod("Awake", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).Invoke(gameController, null);
-    //    int initialCount = Object.FindObjectsOfType<Pillar>().Length;
-
-    //    // Use reflection to invoke the private Update method  
-    //    var updateMethod = typeof(GameController).GetMethod("Update", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
-    //    for (int i = 0; i < 2; i++)
-    //    {
-    //        updateMethod.Invoke(gameController, null);
-    //    }
-
-    //    int newCount = Object.FindObjectsOfType<Pillar>().Length;
-    //    Assert.Greater(newCount, initialCount);
-    //}
 }
